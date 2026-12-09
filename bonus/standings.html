@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>순위표</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #111827;
+      --muted: #858b9b;
+      --card: #F5F6F8;
+      --line: #dfe1e7;
+      --white: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--white);
+      color: var(--ink);
+      font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body { display: flex; justify-content: center; }
+
+    .app {
+      width: 100%;
+      max-width: 390px;
+      min-height: 100vh;
+      background: var(--white);
+      position: relative;
+      padding-bottom: 92px;
+    }
+
+    .status-bar {
+      height: 54px;
+      padding: 12px 25px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -.4px;
+    }
+
+    .system-icons {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding-top: 1px;
+    }
+    .signal {
+      width: 19px; height: 15px;
+      display: flex; align-items: flex-end; gap: 2px;
+    }
+    .signal i { display: block; width: 3px; background: #111; border-radius: 2px; }
+    .signal i:nth-child(1) { height: 6px; }
+    .signal i:nth-child(2) { height: 9px; }
+    .signal i:nth-child(3) { height: 12px; }
+    .signal i:nth-child(4) { height: 15px; }
+    .wifi {
+      width: 19px; height: 14px;
+      border-top: 3px solid #111;
+      border-radius: 50%;
+      position: relative;
+      transform: scaleX(1.05);
+    }
+    .wifi::before {
+      content: ""; position: absolute;
+      left: 3px; right: 3px; top: 3px;
+      height: 8px; border-top: 3px solid #111; border-radius: 50%;
+    }
+    .wifi::after {
+      content: ""; position: absolute;
+      width: 4px; height: 4px; background: #111;
+      border-radius: 50%; left: 7px; top: 8px;
+    }
+    .battery {
+      width: 25px; height: 13px;
+      border: 1.8px solid #111; border-radius: 3px;
+      margin-left: 2px; position: relative;
+    }
+    .battery::before {
+      content: ""; position: absolute; right: -4px; top: 3px;
+      width: 2px; height: 5px; background: #111; border-radius: 0 2px 2px 0;
+    }
+    .battery::after {
+      content: ""; position: absolute; inset: 2px;
+      background: #111; border-radius: 1px;
+    }
+
+    header { padding: 0 17px 0; }
+    .title-row {
+      height: 69px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h1 {
+      margin: 0;
+      font-size: 35px;
+      line-height: 1;
+      letter-spacing: -2px;
+      font-weight: 900;
+    }
+    .year-select {
+      width: 126px; height: 36px;
+      border: 1px solid #e5e7ed; border-radius: 22px;
+      background: #f7f8fa;
+      display: flex; align-items: center; justify-content: center;
+      gap: 17px; font-size: 22px; font-weight: 800;
+    }
+    .chevron-down {
+      width: 0; height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid #111827;
+    }
+    .subtitle {
+      margin: 9px 0 13px;
+      color: #858b9b;
+      font-size: 17px;
+      line-height: 1.5;
+      font-weight: 500;
+      letter-spacing: -.7px;
+    }
+
+    main { padding: 0 18px 22px; }
+
+    .group-card {
+      background: var(--card);
+      border-radius: 15px;
+      padding: 12px 11px 8px;
+      margin-bottom: 17px;
+      overflow: hidden;
+    }
+    .group-title {
+      font-size: 25px;
+      line-height: 1.3;
+      font-weight: 900;
+      letter-spacing: -1px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-variant-numeric: tabular-nums;
+    }
+    col.rank { width: 12%; }
+    col.team { width: 39%; }
+    col.stat { width: 9.8%; }
+    col.diff { width: 10%; }
+
+    thead tr { height: 31px; }
+    th {
+      color: #777e90;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--line);
+    }
+    th.team-head { text-align: left; padding-left: 4px; }
+
+    tbody tr { height: 34px; }
+    td {
+      font-size: 15px;
+      font-weight: 500;
+      text-align: center;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--line);
+      padding: 0;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    td.rank {
+      font-size: 16px;
+      font-weight: 800;
+    }
+    td.team {
+      text-align: left;
+      padding-left: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -.8px;
+    }
+
+    .bottom-nav {
+      height: 76px;
+      border-top: 1px solid #f0f1f4;
+      background: rgba(255,255,255,.98);
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(100%, 390px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      z-index: 5;
+    }
+    .nav-item {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      text-decoration: none;
+      color: #85899a;
+      font-size: 13px;
+      font-weight: 600;
+      position: relative;
+    }
+    .nav-item svg {
+      width: 27px; height: 27px;
+      stroke: currentColor; fill: none; stroke-width: 2.2;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    .nav-item.active { color: #111827; }
+    .nav-item.active::after {
+      content: ""; position: absolute;
+      height: 3px; width: 70px;
+      border-radius: 3px; background: #111827; bottom: 5px;
+    }
+
+    @media (min-width: 500px) {
+      body { background: #f2f3f5; }
+      .app { box-shadow: 0 0 24px rgba(17,24,39,.06); }
+      .bottom-nav { box-shadow: 0 -3px 12px rgba(17,24,39,.025); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="system-icons" aria-hidden="true">
+        <span class="signal"><i></i><i></i><i></i><i></i></span>
+        <span class="wifi"></span>
+        <span class="battery"></span>
+      </div>
+    </div>
+
+    <header>
+      <div class="title-row">
+        <h1>순위표</h1>
+        <div class="year-select">2026 <span class="chevron-down"></span></div>
+      </div>
+      <p class="subtitle">조별리그(1~6주차) 기준</p>
+    </header>
+
+    <main>
+      <section class="group-card" aria-labelledby="group-a">
+        <div class="group-title" id="group-a">A조</div>
+        <table>
+          <colgroup>
+            <col class="rank"><col class="team">
+            <col class="stat"><col class="stat"><col class="stat"><col class="stat"><col class="diff">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>순위</th><th class="team-head">팀</th><th>승</th><th>패</th><th>득점</th><th>실점</th><th>득실</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="rank">1</td><td class="team">서울 바이킹스</td><td>3</td><td>0</td><td>63</td><td>25</td><td>+38</td></tr>
+            <tr><td class="rank">2</td><td class="team">삼성 블루스톰</td><td>2</td><td>1</td><td>71</td><td>28</td><td>+43</td></tr>
+            <tr><td class="rank">3</td><td class="team">서울 골든이글스</td><td>1</td><td>2</td><td>56</td><td>52</td><td>+4</td></tr>
+            <tr><td class="rank">4</td><td class="team">용인 도깨비</td><td>0</td><td>3</td><td>19</td><td>104</td><td>-85</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="group-card" aria-labelledby="group-b">
+        <div class="group-title" id="group-b">B조</div>
+        <table>
+          <colgroup>
+            <col class="rank"><col class="team">
+            <col class="stat"><col class="stat"><col class="stat"><col class="stat"><col class="diff">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>순위</th><th class="team-head">팀</th><th>승</th><th>패</th><th>득점</th><th>실점</th><th>득실</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="rank">1</td><td class="team">인천 라이노스</td><td>3</td><td>0</td><td>79</td><td>2</td><td>+77</td></tr>
+            <tr><td class="rank">2</td><td class="team">부산 그리폰즈</td><td>2</td><td>1</td><td>35</td><td>28</td><td>+7</td></tr>
+            <tr><td class="rank">3</td><td class="team">군위 피닉스</td><td>1</td><td>2</td><td>38</td><td>53</td><td>-15</td></tr>
+            <tr><td class="rank">4</td><td class="team">서울 디펜더스</td><td>0</td><td>3</td><td>12</td><td>81</td><td>-69</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="하단 메뉴">
+      <a class="nav-item" href="index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="17" rx="2.5"></rect>
+          <path d="M7 2.5v4M17 2.5v4M3 9h18"></path>
+          <path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01"></path>
+        </svg>
+        <span>일정</span>
+      </a>
+      <a class="nav-item active" href="standings.html" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 3h8v5.5a4 4 0 0 1-8 0V3Z"></path>
+          <path d="M8 5H4v2a4 4 0 0 0 4 4M16 5h4v2a4 4 0 0 1-4 4M12 13v5M8.5 21h7M10 18h4"></path>
+        </svg>
+        <span>순위</span>
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="8" cy="8" r="3"></circle>
+          <circle cx="17" cy="8" r="3"></circle>
+          <path d="M2.5 20v-2a5.5 5.5 0 0 1 11 0v2M13 15a5 5 0 0 1 8.5 3.5V20"></path>
+        </svg>
+        <span>팀</span>
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 11v5M12 7.5h.01"></path>
+        </svg>
+        <span>안내</span>
+      </a>
+    </nav>
+  </div>
+</body>
+</html>
